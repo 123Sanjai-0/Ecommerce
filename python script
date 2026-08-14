@@ -1,0 +1,160 @@
+"""
+Simple E-Commerce Console Application
+--------------------------------------
+A menu-driven Python e-commerce system supporting product browsing,
+cart management, checkout, and order summary.
+
+Author: Your Name
+"""
+
+# ---------------------------
+# Sample Product Catalog
+# ---------------------------
+PRODUCTS = {
+    1: {"name": "Wireless Mouse", "price": 599.00, "stock": 25},
+    2: {"name": "Mechanical Keyboard", "price": 2499.00, "stock": 15},
+    3: {"name": "USB-C Hub", "price": 1299.00, "stock": 30},
+    4: {"name": "Laptop Stand", "price": 899.00, "stock": 20},
+    5: {"name": "Webcam 1080p", "price": 1799.00, "stock": 10},
+    6: {"name": "Bluetooth Headphones", "price": 3499.00, "stock": 12},
+}
+
+cart = {}  # {product_id: quantity}
+
+
+def show_products():
+    print("\n===== PRODUCT CATALOG =====")
+    print(f"{'ID':<4}{'Name':<25}{'Price':<12}{'Stock'}")
+    print("-" * 50)
+    for pid, details in PRODUCTS.items():
+        print(f"{pid:<4}{details['name']:<25}Rs.{details['price']:<9}{details['stock']}")
+    print("=" * 50)
+
+
+def add_to_cart():
+    show_products()
+    try:
+        pid = int(input("Enter Product ID to add to cart: "))
+        if pid not in PRODUCTS:
+            print("Invalid Product ID.")
+            return
+
+        qty = int(input("Enter quantity: "))
+        if qty <= 0:
+            print("Quantity must be greater than zero.")
+            return
+
+        if qty > PRODUCTS[pid]["stock"]:
+            print(f"Only {PRODUCTS[pid]['stock']} units available in stock.")
+            return
+
+        cart[pid] = cart.get(pid, 0) + qty
+        print(f"Added {qty} x {PRODUCTS[pid]['name']} to cart.")
+    except ValueError:
+        print("Invalid input. Please enter numeric values.")
+
+
+def view_cart():
+    if not cart:
+        print("\nYour cart is empty.")
+        return 0
+
+    print("\n===== YOUR CART =====")
+    print(f"{'Name':<25}{'Qty':<6}{'Price':<12}{'Subtotal'}")
+    print("-" * 55)
+    total = 0
+    for pid, qty in cart.items():
+        product = PRODUCTS[pid]
+        subtotal = product["price"] * qty
+        total += subtotal
+        print(f"{product['name']:<25}{qty:<6}Rs.{product['price']:<9}Rs.{subtotal}")
+    print("=" * 55)
+    print(f"Total: Rs.{total:.2f}")
+    return total
+
+
+def remove_from_cart():
+    if not cart:
+        print("\nYour cart is empty.")
+        return
+    view_cart()
+    try:
+        pid = int(input("Enter Product ID to remove from cart: "))
+        if pid in cart:
+            del cart[pid]
+            print("Item removed from cart.")
+        else:
+            print("Item not found in cart.")
+    except ValueError:
+        print("Invalid input.")
+
+
+def checkout():
+    total = view_cart()
+    if total == 0:
+        return
+
+    print("\n===== CHECKOUT =====")
+    name = input("Enter your name: ").strip()
+    address = input("Enter your delivery address: ").strip()
+
+    print("\nSelect Payment Method:")
+    print("1. Cash on Delivery")
+    print("2. Credit/Debit Card")
+    print("3. UPI")
+    payment_choice = input("Enter choice: ").strip()
+
+    payment_methods = {"1": "Cash on Delivery", "2": "Credit/Debit Card", "3": "UPI"}
+    payment = payment_methods.get(payment_choice, "Cash on Delivery")
+
+    # Deduct stock
+    for pid, qty in cart.items():
+        PRODUCTS[pid]["stock"] -= qty
+
+    print("\n===== ORDER CONFIRMATION =====")
+    print(f"Customer: {name}")
+    print(f"Address: {address}")
+    print(f"Payment Method: {payment}")
+    print(f"Total Amount: Rs.{total:.2f}")
+    print("Thank you for your order!")
+    print("=" * 35)
+
+    cart.clear()
+
+
+MENU = """
+========== SIMPLE E-COMMERCE STORE ==========
+1. View Products
+2. Add to Cart
+3. View Cart
+4. Remove from Cart
+5. Checkout
+0. Exit
+==============================================
+"""
+
+
+def main():
+    while True:
+        print(MENU)
+        choice = input("Enter your choice: ").strip()
+
+        if choice == "1":
+            show_products()
+        elif choice == "2":
+            add_to_cart()
+        elif choice == "3":
+            view_cart()
+        elif choice == "4":
+            remove_from_cart()
+        elif choice == "5":
+            checkout()
+        elif choice == "0":
+            print("Thank you for visiting our store. Goodbye!")
+            break
+        else:
+            print("Invalid choice. Please select a valid option.")
+
+
+if __name__ == "__main__":
+    main()
